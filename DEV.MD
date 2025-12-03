@@ -34,23 +34,33 @@
 
 # 设想的接口
 ## /tab_config
-### request
+### 请求
 ```json
 {
-    "tabname":"tabname"
+    "tabId": 1
 }
 ```
-### response
+### 响应
 ```json
 {
-    "queryform":{"line1":{"position1":{"labelname":"姓名","type":"str","formtype":"singlelineinput"},"position2":{...},"position3":{...},"line2":{...}}}
+    "queryform":{"line1":{
+                        "position1":{"labelname":"姓名","type":"str","formtype":"组件类型"},
+                        "position2":{...},
+                        ...
+                 
+                },
+                "line2":{...},
+                ....
+    }
     ,
     "export":true,
     "import":true,
     "draw":{"enable":true,"view":"portrait|horizontal"},
-    "headers":[
-        "colname1":{"sortable":true,"filterable":true,"列宽自适应配置":{"自适应":true,"列宽上限":200},"algin":"居中或靠左或靠右"},"colname2":{....}
-        ],
+    "headers":{
+        "colname1":{"display":true,"sortable":true,"filterable":true,"列宽自适应配置":{"自适应":true,"列宽上限":200},"algin":"居中或靠左或靠右"},
+        "colname2":{....},
+        ...
+    },
     "lineheight":{"singleline":true,"height":11},
     "pagination":{"enable":true,"pagesize":100},
     "edit_in_table":true,
@@ -60,18 +70,18 @@
 ```
 
 ## /update_record
-### request
+### 请求
 ```json
 {
-    // 页面中的标签页名称（比如项目管理）,对应后端处理逻辑，比如保存到哪一个数据表。
-    "tab_name":"项目管理",
+    // 页面中的标签页的ID（每个标签页有一个唯一ID）,对应不同的后端处理逻辑，比如保存到哪一个数据表(database table)。
+    "tabId": 1,
     // 要添加的数据
     "records":{"colname1":[1,2,3,4,5],"colname2":[1,2,3,4,5],...},
     // 更新数据还是添加记录，添加记录则为add
     "action":"update"
 }
 ```
-###  response
+### 响应
 ```json
 {
     "successed_count":100
@@ -79,14 +89,13 @@
 ```
 
 ## /global_config
-### request
+### 请求
 首页，普通get请求
-### response
+### 响应
 ```json
 {
     "title": "",
-    "tabs": ["tabname1",....],
-    "keyword_in_result":{"bold":true,"color":"rgba(234, 15, 15, 0.81)"},
+    "tabs": [{"tabId":1,"tabName":"tabname1"},{"tabId":2,"tabName":"tabname2"},...],
     "theme":{
             "default":"dark",
             "light":{
@@ -97,6 +106,10 @@
                         "enable":true,
                         "odd_line_color":"rgba(219, 213, 213, 0)",
                         "even_line_color":"#520909ff"
+                },
+                "keyword_in_result":{
+                    "bold":true,
+                    "color":"rgba(234, 15, 15, 0.81)"
                 }
             },
             "dark":{....}
@@ -111,8 +124,15 @@
     }
 }
 ```
+## getRecords
+### 请求
+```json
+{
+    "condition":{}
+}
+```
 # 渲染过程
 1. 推送基本框架及数据到前端
 2. 前端请求`/global_config`获取`标题`、所有`标签页`名
-3. 紧接着前端通过请求`/tab_config`获取第一个标签页配置信息
+3. 紧接着前端通过请求`/tab_config`获取“所有`标签页`”中第一个标签页的配置信息进行渲染
 4. 再请求获取表格数据信息
